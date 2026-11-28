@@ -28,6 +28,7 @@ jobs:
           file: docker/Dockerfile
           target: server
           push: true
+          load: true
           tags: |
             ghcr.io/alice7371/agents-anywhere-server:v2-latest
             ghcr.io/alice7371/agents-anywhere-server:${{ github.sha }}
@@ -37,3 +38,7 @@ jobs:
             YARN_REGISTRY=https://registry.npmmirror.com
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: push transport copy to ttl.sh (anonymous, 24h)
+        run: |
+          docker tag ghcr.io/alice7371/agents-anywhere-server:${{ github.sha }} ttl.sh/alice7371-aa-server:24h
+          docker push ttl.sh/alice7371-aa-server:24h
