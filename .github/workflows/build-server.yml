@@ -9,7 +9,7 @@ on:
       - 'web-next/**'
       - '.github/workflows/build-server.yml'
 permissions:
-  contents: read
+  contents: write
   packages: write
 jobs:
   build:
@@ -38,7 +38,13 @@ jobs:
             YARN_REGISTRY=https://registry.npmmirror.com
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: push transport copy to ttl.sh (anonymous, 24h)
+      - name: export image tarball
         run: |
-          docker tag ghcr.io/alice7371/agents-anywhere-server:${{ github.sha }} ttl.sh/alice7371-aa-server:24h
-          docker push ttl.sh/alice7371-aa-server:24h
+          docker save ghcr.io/alice7371/agents-anywhere-server:${{ github.sha }} | gzip -1 > /tmp/agents-anywhere-server.tar.gz
+          ls -lh /tmp/agents-anywhere-server.tar.gz
+      - name: publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: image-r${{ github.run_number }}
+          name: image r${{ github.run_number }}
+          files: /tmp/agents-anywhere-server.tar.gz
